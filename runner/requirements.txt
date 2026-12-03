@@ -1,0 +1,8 @@
+numpy
+uproot
+awkward
+vector
+requests
+atlasopenmagic
+aiohttp
+pika

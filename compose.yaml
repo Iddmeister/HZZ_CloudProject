@@ -1,0 +1,69 @@
+name: hzz_project
+
+networks:
+  hzz_network:
+    driver: bridge
+    name: hzz_network
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: hzz_rabbit
+    restart: always
+    ports:
+      - 5672:5672
+      - 15672:15672
+
+    networks:
+    - hzz_network
+
+    healthcheck:
+      test: [ "CMD", "rabbitmqctl", "status"]
+      interval: 5s
+      timeout: 20s
+      retries: 5
+      
+
+  spawner:
+    build: spawner/.
+    container_name: spawner
+
+    networks:
+      - hzz_network
+
+    volumes:
+      - results:/results
+
+
+    healthcheck:
+      # test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  runner:
+    build: runner/.
+    # container_name: runner
+    deploy:
+      mode: replicated
+      replicas: 1
+
+    networks:
+    - hzz_network
+
+    volumes:
+      - results:/results
+
+    healthcheck:
+      # test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+
+volumes:
+  results:
+    driver: local
+    driver_opts:
+      type: "none"
+      o: "bind"
+      device: "./results"

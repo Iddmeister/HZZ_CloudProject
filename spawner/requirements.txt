@@ -1,0 +1,10 @@
+pika
+requests
+atlasopenmagic
+aiohttp
+uproot
+requests
+numpy
+awkward
+vector
+pandas
