@@ -1,6 +1,7 @@
 import atlasopenmagic as atom
 import sys
 import os.path
+import uproot
 
 MeV = 0.001
 GeV = 1.0
@@ -27,3 +28,7 @@ def build_dataset():
     samples = atom.build_dataset(defs, skim=skim, protocol='https', cache=False)
 
     return samples
+
+def get_file_size(file):
+    with uproot.open(file + ":analysis") as tree:
+        return tree.num_entries

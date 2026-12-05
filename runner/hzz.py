@@ -68,10 +68,7 @@ def calc_weight(weight_variables, events):
 
 
 lumi = 36.6 # fb-1 # data size of the full release
-fraction = 0.1 # reduce this is if you want the code to run quicker
 
-
-fraction = 0.2
 
 def calculate(sample_type, sample_file, start_frac, end_frac):
     # Print which sample is being processed
@@ -95,12 +92,12 @@ def calculate(sample_type, sample_file, start_frac, end_frac):
 
     tree = uproot.open(fileString + ":analysis")
 
-    print(f"{tree.num_entries} Total Entries, Processing {tree.num_entries*fraction}")
+    print(f"{tree.num_entries} Total Entries, Processing {tree.num_entries*(end_frac-start_frac)}")
 
     sample_data = []
 
     # Loop over data in the tree
-    for data in tree.iterate(variables + weight_variables + ["sum_of_weights", "lep_n"], library="ak", entry_stop=tree.num_entries*fraction):#, # process up to numevents*fraction
+    for data in tree.iterate(variables + weight_variables + ["sum_of_weights", "lep_n"], library="ak", entry_start=np.floor(tree.num_entries*start_frac), entry_stop=np.floor(tree.num_entries*end_frac)):
                             #  step_size = 10000000):
         # Number of events in this batch
         nIn = len(data)
