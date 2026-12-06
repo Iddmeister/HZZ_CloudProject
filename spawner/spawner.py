@@ -111,8 +111,7 @@ def queue_calculation(sample_type, sample_file, start_frac, end_frac, extra={}):
 
     j_data = json.dumps(data)
 
-    print(f"Queuing: {calculation_tag}")
-
+    # print(f"Queuing: {calculation_tag}")
 
     history.loc[calculation_tag] = ["queued", sample_file, f"output_{calculation_tag}.json", sample_type, start_frac, end_frac]
     save_history()
@@ -122,19 +121,19 @@ def queue_calculation(sample_type, sample_file, start_frac, end_frac, extra={}):
     return True
 
 
-def requeue_calculation(calculation_tag):
+# def requeue_calculation(calculation_tag):
 
-    try:
+#     try:
 
-        data = history.loc[calculation_tag]
+#         data = history.loc[calculation_tag]
 
-        print(f"Requeuing...")
+#         print(f"Requeuing...")
 
-        queue_calculation(data["sample_type"], data["input_file"], float(data["start_frac"]), float(data["end_frac"]))
+#         queue_calculation(data["sample_type"], data["input_file"], float(data["start_frac"]), float(data["end_frac"]))
 
-    except Exception as error:
+#     except Exception as error:
 
-        print(f"Failed to requeue calculation {calculation_tag} with error: {error}")
+#         print(f"Failed to requeue calculation {calculation_tag} with error: {error}")
 
 
 def calculation_stopped(channel, method, properties, body):
@@ -155,18 +154,22 @@ def failed_calculation(calculation_tag, error):
 
     print(f"!! Calculation failed: {calculation_tag}")
 
-    global history
+    #######################
+    # Requeue should happen from runner now
+    #######################
 
-    try:
+    # global history
 
-        history.at[calculation_tag, "state"] = "failed"
+    # try:
 
-        save_history()
+    #     history.at[calculation_tag, "state"] = "failed"
 
-        requeue_calculation(calculation_tag)
+    #     save_history()
 
-    except Exception as e:
-        print(f"Error occurred updating history:\n {e}")
+    #     # requeue_calculation(calculation_tag)
+
+    # except Exception as e:
+    #     print(f"Error occurred updating history:\n {e}")
 
 
 def finished_calculation(calculation_tag):
@@ -207,6 +210,8 @@ dummy = False
 
 # Loop over all samples, alternating between sample types
 
+
+
 if dummy:
 
     for d in range(10):
@@ -215,26 +220,87 @@ if dummy:
 
 else:
 
+    all_calculations = {}
+
     for sample_type in all_samples:
+
+        all_calculations[sample_type] = []
 
         files = all_samples[sample_type]["list"]
 
         for file in files:
 
             num_entries = hzz.get_file_size(file)
-            num_entries = np.floor(float(num_entries)*FRACTION)
+
+            end_index = np.floor(float(num_entries)*FRACTION)
 
             current_index = 0
 
-            while current_index < num_entries:
+            while current_index < end_index:
 
                 start_frac = float(current_index) / num_entries
 
-                current_index = min(current_index+MAX_ENTRIES, num_entries)
+                current_index = min(current_index+MAX_ENTRIES, end_index)
 
                 end_frac = float(current_index) / num_entries
 
-                queue_calculation(sample_type, file, start_frac, end_frac)
+                all_calculations[sample_type].append({"sample_file":file, "start_frac":start_frac, "end_frac":end_frac})
+                # queue_calculation(sample_type, file, start_frac, end_frac)
+
+    
+    #############################
+    # Queue calculations, alternating calculation type
+    # This allows a results plot to be generated early rather than waiting for ech sample type to be completed
+    #############################
+
+    calc_index = 0
+    queue_count = 0
+
+    while not finished:
+
+        finished = True
+
+        for sample_type in all_samples:
+
+
+            if calc_index < len(all_calculations[sample_type]):
+
+                calculation = all_calculations[sample_type][calc_index]
+                queued = queue_calculation(sample_type, calculation["sample_file"], calculation["start_frac"], calculation["end_frac"])
+
+                if queued:
+                    queue_count += 1
+
+                finished = False
+
+        calc_index += 1
+
+    print(f"Queued {queue_count} Calculations!")
+
+
+## Working but is in order, does not alternate between sample types
+    # for sample_type in all_samples:
+
+    #     files = all_samples[sample_type]["list"]
+
+    #     for file in files:
+
+    #         num_entries = hzz.get_file_size(file)
+
+    #         end_index = np.floor(float(num_entries)*FRACTION)
+
+    #         current_index = 0
+
+    #         while current_index < end_index:
+
+    #             start_frac = float(current_index) / num_entries
+
+    #             current_index = min(current_index+MAX_ENTRIES, end_index)
+
+    #             end_frac = float(current_index) / num_entries
+
+    #             queue_calculation(sample_type, file, start_frac, end_frac)
+
 
 
     # while not finished:

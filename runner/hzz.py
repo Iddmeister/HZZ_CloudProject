@@ -92,7 +92,7 @@ def calculate(sample_type, sample_file, start_frac, end_frac):
 
     tree = uproot.open(fileString + ":analysis")
 
-    print(f"{tree.num_entries} Total Entries, Processing {tree.num_entries*(end_frac-start_frac)}")
+    print(f"{tree.num_entries} Total Entries, Processing {np.floor(tree.num_entries*(end_frac-start_frac))}")
 
     sample_data = []
 

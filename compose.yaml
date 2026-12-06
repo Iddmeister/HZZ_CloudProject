@@ -59,6 +59,20 @@ services:
       timeout: 20s
       retries: 10
 
+    
+  server:
+    build: server/.
+
+    ports:
+    - 5000:5000
+
+    volumes:
+      - results:/results
+
+    healthcheck:
+      timeout: 20s
+      retries: 10
+
 
 volumes:
   results:
