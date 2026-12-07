@@ -46,7 +46,7 @@ services:
     # container_name: runner
     deploy:
       mode: replicated
-      replicas: 1
+      replicas: 2
 
     networks:
     - hzz_network

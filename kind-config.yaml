@@ -1,0 +1,24 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+        containerPath: /results
+    # Publish NodePorts to localhost (kind does not do this by default).
+    extraPortMappings:
+      - containerPort: 31000   # server (plot page)  -> http://localhost:5000
+        hostPort: 5000
+      - containerPort: 31672   # RabbitMQ management -> http://localhost:15672
+        hostPort: 15672
+      - containerPort: 30672   # RabbitMQ AMQP
+        hostPort: 5672
+
+  - role: worker
+    extraMounts:
+      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+        containerPath: /results
+  # - role: worker
+  #   extraMounts:
+  #     - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+  #       containerPath: /results

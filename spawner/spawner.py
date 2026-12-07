@@ -20,8 +20,8 @@ VOLUME_PATH = "results"
 
 HISTORY_FILE = "history.csv"
 
-MAX_ENTRIES = 2000
-FRACTION = 0.2
+MAX_ENTRIES = 4000
+FRACTION = 1.0
 
 history = None
 

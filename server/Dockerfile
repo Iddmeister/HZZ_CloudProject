@@ -1,6 +1,7 @@
-FROM python:latest
+FROM python:3.11-slim
 
 ADD server.html ./
+ADD plotter.py ./
 ADD server.py ./
 
 COPY requirements.txt .

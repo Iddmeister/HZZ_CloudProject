@@ -2,3 +2,4 @@ awkward
 pandas
 numpy
 matplotlib
+pathlib
