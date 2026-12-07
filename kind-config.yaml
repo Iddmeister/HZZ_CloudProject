@@ -18,7 +18,7 @@ nodes:
     extraMounts:
       - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
         containerPath: /results
-  # - role: worker
-  #   extraMounts:
-  #     - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
-  #       containerPath: /results
+  - role: worker
+    extraMounts:
+      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+        containerPath: /results
