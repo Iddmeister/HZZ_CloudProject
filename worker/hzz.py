@@ -15,6 +15,16 @@ import atlasopenmagic as atom
 import time
 
 
+def to_xrootd(url):
+    """Convert an opendata.cern.ch HTTPS URL to its XRootD equivalent."""
+    if url.startswith("root://"):
+        return url
+    prefix = "https://opendata.cern.ch/eos/opendata/"
+    if url.startswith(prefix):
+        return "root://eospublic.cern.ch//eos/opendata/" + url[len(prefix):]
+    return url   # leave anything else (local paths, other hosts) untouched
+
+
 MeV = 0.001
 GeV = 1.0
 
@@ -83,7 +93,7 @@ def calculate(sample_type, sample_file, start_frac, end_frac):
     else: # MC prefix
         prefix = "MC/mc_"
 
-    fileString = sample_file
+    fileString = to_xrootd(sample_file)
 
     # start the clock
     start = time.time()

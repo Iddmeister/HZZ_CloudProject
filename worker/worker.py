@@ -3,6 +3,7 @@ import pika
 import json
 import awkward as ak
 import hzz
+import os
 
 import random
 params = pika.ConnectionParameters("rabbitmq")
@@ -15,7 +16,7 @@ VOLUME_PATH = "results"
 #Inside Volume
 OUTPUT_PATH = "output"
 
-# connection = pika.BlockingConnection(params)
+# Attempt to connect to rabbitMQ
 
 for attempt in range(0, attempts):
 
@@ -41,6 +42,8 @@ print("Connected to Network")
 
 channel = connection.channel()
 
+
+# This is only used during testing
 def dummy_calculation(tag, calc_time, fail):
 
     try:
@@ -70,7 +73,7 @@ def recieved_calculation(channel, method, properties, body):
     start_frac = data["start_frac"]
     end_frac = data["end_frac"]
 
-
+    # This is only used during testing to induce a failure
     if sample_type == "dummy":
 
         fail = False
@@ -134,7 +137,7 @@ def finished_calculation(sample_data, calculation_tag, channel, method):
     print("Finished Calculation")
 
     # Should recieve hash from host
-    # Assumes sample_file is unique - should change
+    # Assumes sample_file is unique
     filename = f"output_{calculation_tag}.json"
 
     try:
@@ -142,7 +145,7 @@ def finished_calculation(sample_data, calculation_tag, channel, method):
         save_data(sample_data, filename)
 
         data = json.dumps({
-            #Assumes sample_file is unique - may not be true
+            #Assumes sample_file is unique
             "calculation_tag":calculation_tag,
             "state":"finished",
         })
@@ -163,6 +166,8 @@ def save_data(data, filename):
 
     print("Saving Data")
 
+    os.makedirs("results/output", exist_ok=True)
+
     ak.to_json(data, file=f"{VOLUME_PATH}/{OUTPUT_PATH}/{filename}")
 
     print(f"Saved result data to {filename}")
@@ -175,10 +180,6 @@ channel.queue_declare(queue="out_queue", durable=True)
 
 channel.basic_consume(queue="calc_queue", auto_ack=False, on_message_callback=recieved_calculation)
 
-
-# frames.append(ak.concatenate(sample_data))
-
-# all_data[sample_type] = ak.concatenate(frames) # dictionary entry is concatenated awkward arrays
 
 while True:
     pass

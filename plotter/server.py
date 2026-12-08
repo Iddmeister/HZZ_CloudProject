@@ -35,6 +35,8 @@ class Serv(BaseHTTPRequestHandler):
     def do_GET(self):
         route = unquote(urlparse(self.path).path)
 
+        # Plot is created on recieving a request to the web server
+
         try:
 
             plotter.plot_image(HISTORY_PATH, RESULTS_PATH, OUTPUT_PATH)
@@ -54,7 +56,6 @@ class Serv(BaseHTTPRequestHandler):
 
         self._send_error(404)
 
-# plotter.plot_image(HISTORY_PATH, RESULTS_PATH, OUTPUT_PATH)
 
 print("Serving on 0.0.0.0:5000", flush=True)
 ThreadingHTTPServer(("0.0.0.0", 5000), Serv).serve_forever()

@@ -21,9 +21,6 @@ spec:
     type: DirectoryOrCreate
 ---
 
-# Shared "results" volume (compose: named volume `results`, bind-mounted to ./results).
-# Spawner and runner both mount it. If they can land on different nodes you need
-# a ReadWriteMany-capable storage class (NFS, CephFS, EFS, ...).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -39,7 +36,6 @@ spec:
   resources:
     requests:
       storage: 5Gi
-  # storageClassName: <your-rwx-storage-class>
 ---
 
 apiVersion: apps/v1
@@ -67,25 +63,7 @@ spec:
               containerPort: 5672
             - name: management
               containerPort: 15672
-          # readinessProbe:
-          #   exec:
-          #     command: ["rabbitmqctl", "status"]
-          #   periodSeconds: 5
-          #   timeoutSeconds: 20
-          #   failureThreshold: 5
-          # livenessProbe:
-          #   exec:
-          #     command: ["rabbitmqctl", "status"]
-          #   initialDelaySeconds: 30
-          #   periodSeconds: 10
-          #   timeoutSeconds: 20
-          #   failureThreshold: 5
 ---
-# The Service name "rabbitmq" gives the same DNS name the other containers used
-# on the compose network, so a host of `rabbitmq` keeps working
-# (or rabbitmq.hzz-project.svc.cluster.local from other namespaces).
-# Type is NodePort so ports 5672 / 15672 are reachable from outside, like the
-# compose port mappings. Use ClusterIP if you only need in-cluster access.
 apiVersion: v1
 kind: Service
 metadata:
@@ -105,27 +83,27 @@ spec:
       targetPort: 15672
       nodePort: 31672
 ---
-# Spawner
+# manager
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: spawner
+  name: manager
   namespace: hzz-project
   labels:
-    app: spawner
+    app: manager
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: spawner
+      app: manager
   template:
     metadata:
       labels:
-        app: spawner
+        app: manager
     spec:
       containers:
-        - name: spawner
-          image: hzz-spawner:latest
+        - name: manager
+          image: hzz-manager:latest
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: results
@@ -139,27 +117,27 @@ spec:
             type: DirectoryOrCreate
 
 ---
-# Runner
+# worker
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: runner
+  name: worker
   namespace: hzz-project
   labels:
-    app: runner
+    app: worker
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: runner
+      app: worker
   template:
     metadata:
       labels:
-        app: runner
+        app: worker
     spec:
       containers:
-        - name: runner
-          image: hzz-runner:latest
+        - name: worker
+          image: hzz-worker:latest
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: results
@@ -172,27 +150,27 @@ spec:
             path: /results
             type: DirectoryOrCreate
 ---
-# Server
+# plotter
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: server
+  name: plotter
   namespace: hzz-project
   labels:
-    app: server
+    app: plotter
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: server
+      app: plotter
   template:
     metadata:
       labels:
-        app: server
+        app: plotter
     spec:
       containers:
-        - name: server
-          image: hzz-server:latest
+        - name: plotter
+          image: hzz-plotter:latest
           imagePullPolicy: IfNotPresent
 
           ports:
@@ -214,12 +192,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: server
+  name: plotter
   namespace: hzz-project
 spec:
   type: NodePort
   selector:
-    app: server
+    app: plotter
   ports:
     - name: plot
       port: 5000

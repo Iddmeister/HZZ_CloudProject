@@ -3,7 +3,7 @@ apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
     extraMounts:
-      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+      - hostPath: ABSOLUTE_PATH_TO_RESULTS
         containerPath: /results
     # Publish NodePorts to localhost (kind does not do this by default).
     extraPortMappings:
@@ -16,9 +16,9 @@ nodes:
 
   - role: worker
     extraMounts:
-      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+      - hostPath: ABSOLUTE_PATH_TO_RESULTS
         containerPath: /results
   - role: worker
     extraMounts:
-      - hostPath: /home/iddmeister/Documents/uni/computing/year4/CloudProject/results
+      - hostPath: ABSOLUTE_PATH_TO_RESULTS
         containerPath: /results
